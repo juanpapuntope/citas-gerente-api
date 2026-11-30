@@ -3,28 +3,22 @@
     "name": "citas-gerente-api",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "idCreada",
+      "value": ""
+    }
+  ],
   "item": [
     {
-      "name": "rama-3-antecedentes",
+      "name": "rama-2-recepcionistas",
       "item": [
         {
-          "name": "1. Antecedentes del cliente 1 (200, 2)",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{baseUrl}}/api/antecedentes/cliente/1",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "antecedentes",
-                "cliente",
-                "1"
-              ]
-            }
-          },
+          "name": "01 Listar (3)",
           "event": [
             {
               "listen": "test",
@@ -32,76 +26,28 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Trae 2 antecedentes\", () => pm.expect(pm.response.json().length).to.eql(2));"
+                  "pm.test(\"Son 3\", () => pm.expect(pm.response.json().length).to.eql(3));"
                 ]
               }
             }
-          ]
-        },
-        {
-          "name": "2. Crear sin fecha (201, fecha de hoy)",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/antecedentes",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "antecedentes"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"clienteId\": 3,\n  \"descripcion\": \"Dolor de espalda al despertar. Sin alergias conocidas.\"\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
-                  "const r = pm.response.json();",
-                  "pm.collectionVariables.set(\"antecedenteId\", r.id);",
-                  "const hoy = new Date(new Date().toLocaleString(\"en-US\", {timeZone: \"America/Lima\"}));",
-                  "const f = hoy.getFullYear()+\"-\"+String(hoy.getMonth()+1).padStart(2,\"0\")+\"-\"+String(hoy.getDate()).padStart(2,\"0\");",
-                  "pm.test(\"La fecha es la de hoy\", () => pm.expect(r.fecha).to.eql(f));"
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "name": "3. Obtener el creado (200)",
+          ],
           "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/antecedentes/{{antecedenteId}}",
+              "raw": "{{baseUrl}}/api/recepcionistas",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "antecedentes",
-                "{{antecedenteId}}"
+                "recepcionistas"
               ]
             }
-          },
+          }
+        },
+        {
+          "name": "02 Turno TARDE",
           "event": [
             {
               "listen": "test",
@@ -112,10 +58,38 @@
                 ]
               }
             }
-          ]
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcionistas/turno/TARDE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcionistas",
+                "turno",
+                "TARDE"
+              ]
+            }
+          }
         },
         {
-          "name": "4. Crear con fecha 2099-01-01 (400)",
+          "name": "03 Crear con usuario 24 (201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 201\", () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set(\"idCreada\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [
@@ -125,25 +99,70 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/antecedentes",
+              "raw": "{{baseUrl}}/api/recepcionistas",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "antecedentes"
+                "recepcionistas"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"clienteId\": 3,\n  \"fecha\": \"2099-01-01\",\n  \"descripcion\": \"Fecha futura, debe fallar\"\n}",
+              "raw": "{\n  \"usuarioId\": 24,\n  \"nombres\": \"Carla\",\n  \"apellidos\": \"Rojas Vega\",\n  \"dni\": \"71234567\",\n  \"telefono\": \"912345678\",\n  \"turno\": \"MANANA\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             }
-          },
+          }
+        },
+        {
+          "name": "04 Crear otra vez con usuario 24 (409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcionistas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcionistas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 24,\n  \"nombres\": \"Carla\",\n  \"apellidos\": \"Rojas Vega\",\n  \"dni\": \"71234568\",\n  \"telefono\": \"912345678\",\n  \"turno\": \"MANANA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "05 Crear con usuario 13 cliente (400)",
           "event": [
             {
               "listen": "test",
@@ -154,10 +173,7 @@
                 ]
               }
             }
-          ]
-        },
-        {
-          "name": "5. Crear con cliente 999 (400)",
+          ],
           "request": {
             "method": "POST",
             "header": [
@@ -167,25 +183,28 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/antecedentes",
+              "raw": "{{baseUrl}}/api/recepcionistas",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "antecedentes"
+                "recepcionistas"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"clienteId\": 999,\n  \"descripcion\": \"Cliente que no existe\"\n}",
+              "raw": "{\n  \"usuarioId\": 13,\n  \"nombres\": \"Carla\",\n  \"apellidos\": \"Rojas Vega\",\n  \"dni\": \"71234569\",\n  \"telefono\": \"912345678\",\n  \"turno\": \"MANANA\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             }
-          },
+          }
+        },
+        {
+          "name": "06 Turno NOCHE (400)",
           "event": [
             {
               "listen": "test",
@@ -196,10 +215,49 @@
                 ]
               }
             }
-          ]
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcionistas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcionistas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuarioId\": 24,\n  \"nombres\": \"Carla\",\n  \"apellidos\": \"Rojas Vega\",\n  \"dni\": \"71234570\",\n  \"telefono\": \"912345678\",\n  \"turno\": \"NOCHE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         },
         {
-          "name": "6. Cambiar la fecha del creado a una pasada (200)",
+          "name": "07 Actualizar la creada (200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "PUT",
             "header": [
@@ -209,56 +267,58 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/api/antecedentes/{{antecedenteId}}",
+              "raw": "{{baseUrl}}/api/recepcionistas/{{idCreada}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "antecedentes",
-                "{{antecedenteId}}"
+                "recepcionistas",
+                "{{idCreada}}"
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"clienteId\": 3,\n  \"fecha\": \"2025-06-15\",\n  \"descripcion\": \"Dolor de espalda al despertar. Sin alergias conocidas.\"\n}",
+              "raw": "{\n  \"usuarioId\": 24,\n  \"nombres\": \"Carla\",\n  \"apellidos\": \"Rojas Vega\",\n  \"dni\": \"71234567\",\n  \"telefono\": \"999888777\",\n  \"turno\": \"TARDE\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
                 }
               }
             }
-          },
+          }
+        },
+        {
+          "name": "08 Eliminar la 1 con citas (409)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Código 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Fecha cambiada\", () => pm.expect(pm.response.json().fecha).to.eql(\"2025-06-15\"));"
+                  "pm.test(\"Código 409\", () => pm.response.to.have.status(409));"
                 ]
               }
             }
-          ]
-        },
-        {
-          "name": "7. Eliminar el creado (204)",
+          ],
           "request": {
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/antecedentes/{{antecedenteId}}",
+              "raw": "{{baseUrl}}/api/recepcionistas/1",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "antecedentes",
-                "{{antecedenteId}}"
+                "recepcionistas",
+                "1"
               ]
             }
-          },
+          }
+        },
+        {
+          "name": "09 Eliminar la creada (204)",
           "event": [
             {
               "listen": "test",
@@ -269,25 +329,25 @@
                 ]
               }
             }
-          ]
-        },
-        {
-          "name": "8. Eliminarlo otra vez (404)",
+          ],
           "request": {
             "method": "DELETE",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/antecedentes/{{antecedenteId}}",
+              "raw": "{{baseUrl}}/api/recepcionistas/{{idCreada}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
-                "antecedentes",
-                "{{antecedenteId}}"
+                "recepcionistas",
+                "{{idCreada}}"
               ]
             }
-          },
+          }
+        },
+        {
+          "name": "10 Obtener la eliminada (404)",
           "event": [
             {
               "listen": "test",
@@ -298,19 +358,24 @@
                 ]
               }
             }
-          ]
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recepcionistas/{{idCreada}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "recepcionistas",
+                "{{idCreada}}"
+              ]
+            }
+          }
         }
       ]
-    }
-  ],
-  "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:8080"
-    },
-    {
-      "key": "antecedenteId",
-      "value": ""
     }
   ]
 }
