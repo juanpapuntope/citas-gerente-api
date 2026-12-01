@@ -1,4 +1,3 @@
-
 package pe.edu.senati.citas_gerente_api.consultas.dto;
 
 import jakarta.validation.Valid;
@@ -11,7 +10,7 @@ public record ConsultaRequest(
     @NotNull(message = "El cliente es obligatorio")
     Long clienteId,
 
-    @NotNull(message = "El usuario es obligatorio")
+    // OWASP API1: campo opcional, no determina la identidad
     Long usuarioId,
 
     LocalDate fecha,

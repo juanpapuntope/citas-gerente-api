@@ -4,6 +4,7 @@ package pe.edu.senati.citas_gerente_api.consultas.service;
 import pe.edu.senati.citas_gerente_api.consultas.dto.*;
 import pe.edu.senati.citas_gerente_api.consultas.entity.*;
 import pe.edu.senati.citas_gerente_api.consultas.repository.*;
+import pe.edu.senati.citas_gerente_api.seguridad.SesionActual;
 
 import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
@@ -96,9 +97,25 @@ public class ConsultaService {
                 .toList();
     }
 
-    // 5. Registrar una consulta
+    // 5. Registrar una consulta - OWASP API1
     @Transactional
     public ConsultaResponse crear(ConsultaRequest request) {
+
+        // Solo el gerente autenticado puede registrar consultas
+        if (!"GERENTE".equals(SesionActual.rol())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Solo el Gerente registra consultas");
+        }
+
+        // La identidad se obtiene del token, no del body
+        Long gerenteId = SesionActual.usuarioId();
+
+        if (gerenteId == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "No hay una sesión válida");
+        }
 
         Number clienteExiste = (Number) em.createNativeQuery(
                 "SELECT COUNT(*) FROM clientes WHERE id = :id")
@@ -111,16 +128,17 @@ public class ConsultaService {
                     "El cliente no existe");
         }
 
+        // Validar al gerente usando el ID obtenido del token
         Number gerenteExiste = (Number) em.createNativeQuery(
                 "SELECT COUNT(*) FROM usuarios u " +
                 "INNER JOIN roles r ON u.rol_id = r.id " +
                 "WHERE u.id = :id AND r.nombre = 'GERENTE'")
-                .setParameter("id", request.usuarioId())
+                .setParameter("id", gerenteId)
                 .getSingleResult();
 
         if (gerenteExiste.longValue() == 0) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
+                    HttpStatus.FORBIDDEN,
                     "El usuario debe tener el rol GERENTE");
         }
 
@@ -149,7 +167,9 @@ public class ConsultaService {
         Consulta consulta = new Consulta();
 
         consulta.setClienteId(request.clienteId());
-        consulta.setUsuarioId(request.usuarioId());
+
+        // OWASP API1: guardar la identidad autenticada
+        consulta.setUsuarioId(gerenteId);
 
         consulta.setFecha(
                 request.fecha() == null
