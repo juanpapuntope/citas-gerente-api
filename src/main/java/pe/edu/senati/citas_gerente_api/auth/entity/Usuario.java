@@ -1,11 +1,9 @@
 package pe.edu.senati.citas_gerente_api.auth.entity;
 
 import jakarta.persistence.*;
-import org.hibernate.annotations.Immutable;
 import java.time.LocalDateTime;
 
 @Entity
-@Immutable
 @Table(name = "usuarios")
 public class Usuario {
 
@@ -13,16 +11,17 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, length = 100)
     private String email;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 60)
     private String password;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "rol_id", nullable = false)
     private Rol rol;
 
+    @Column(nullable = false)
     private Boolean activo;
 
     @Column(name = "creado_en")
